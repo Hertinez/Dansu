@@ -1,0 +1,25 @@
+{
+  "name": "dansu",
+  "version": "1.0.0",
+  "description": "Mobile-first dance partner matching platform for Madrid (Salsa, Bachata, Kizomba).",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": "true",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/ui",
+    "packages/config"
+  ],
+  "devDependencies": {
+    "prisma": "^5.15.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.15.0"
+  }
+}

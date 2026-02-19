@@ -1,0 +1,13 @@
+node_modules
+pnpm-lock.yaml
+dist
+.env*
+.env.*
+.DS_Store
+.next
+/apps/web/.next
+/apps/web/node_modules
+/apps/api/node_modules
+/apps/api/dist
+/prisma/generated
+coverage

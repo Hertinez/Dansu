@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DanceStyle {
+  SALSA
+  BACHATA
+  KIZOMBA
+}
+
+enum Role {
+  LEADER
+  FOLLOWER
+  SWITCH
+}
+
+enum SubscriptionPlan {
+  FREE
+  PRO
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  TRIAL
+}
+
+enum ContentType {
+  ACADEMY
+  COURSE
+  FESTIVAL
+  TRIP
+}
+
+enum ReferralEventType {
+  CLICK
+  REGISTRATION
+  SUBSCRIPTION
+}
+
+model User {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  passwordHash   String?
+  displayName    String?
+  profile        Profile?
+  influencer     Influencer?
+  subscription   Subscription?
+  referrals      ReferralEvent[]  @relation("UserReferrals")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+model Profile {
+  id                String       @id @default(cuid())
+  user              User         @relation(fields: [userId], references: [id])
+  userId            String       @unique
+  avatarUrl         String?
+  city              String       @default("Madrid")
+  neighborhood      String?
+  styles            DanceStyle[]
+  level             String
+  yearsDancing      Int          @default(0)
+  role              Role
+  lookingForPartner Boolean      @default(true)
+  hasPartner        Boolean      @default(false)
+  soughtRole        Role?
+  bio               String?
+  festivals         String[]
+  practiceGoals     String?
+  likesSent         Like[]       @relation("LikesFrom")
+  likesReceived     Like[]       @relation("LikesTo")
+  matchesA          Match[]      @relation("MatchA")
+  matchesB          Match[]      @relation("MatchB")
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+}
+
+model Like {
+  id            String   @id @default(cuid())
+  fromProfile   Profile  @relation("LikesFrom", fields: [fromProfileId], references: [id])
+  fromProfileId String
+  toProfile     Profile  @relation("LikesTo", fields: [toProfileId], references: [id])
+  toProfileId   String
+  createdAt     DateTime @default(now())
+  @@unique([fromProfileId, toProfileId])
+}
+
+model Match {
+  id        String   @id @default(cuid())
+  profileA  Profile  @relation("MatchA", fields: [profileAId], references: [id])
+  profileAId String
+  profileB  Profile  @relation("MatchB", fields: [profileBId], references: [id])
+  profileBId String
+  createdAt DateTime @default(now())
+  @@unique([profileAId, profileBId])
+}
+
+model Subscription {
+  id          String             @id @default(cuid())
+  user        User               @relation(fields: [userId], references: [id])
+  userId      String             @unique
+  plan        SubscriptionPlan   @default(FREE)
+  status      SubscriptionStatus @default(TRIAL)
+  trialEndsAt DateTime?
+  renewedAt   DateTime?
+  likesUsed   Int                @default(0)
+  likeResetAt DateTime?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+}
+
+model Influencer {
+  id               String            @id @default(cuid())
+  user             User              @relation(fields: [userId], references: [id])
+  userId           String            @unique
+  referralCode     String            @unique
+  commissionRate   Float             @default(0.2)
+  referredUsers    ReferralEvent[]   @relation("InfluencerReferrals")
+  dashboardViews   Int               @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model ReferralEvent {
+  id             String             @id @default(cuid())
+  influencer     Influencer         @relation("InfluencerReferrals", fields: [influencerId], references: [id])
+  influencerId   String
+  referredUser   User?              @relation("UserReferrals", fields: [referredUserId], references: [id])
+  referredUserId String?
+  eventType      ReferralEventType
+  amount         Float?             // EUR commission estimate
+  metadata       Json?
+  createdAt      DateTime           @default(now())
+}
+
+model ContentItem {
+  id          String      @id @default(cuid())
+  title       String
+  type        ContentType
+  description String?
+  location    String?
+  url         String?
+  startDate   DateTime?
+  endDate     DateTime?
+  createdAt   DateTime    @default(now())
+}
